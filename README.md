@@ -2,6 +2,10 @@
 
 Tamper-evident record commitment ledger built for disaster-resilient documentation and transparent relief distribution demos.
 
+**Why blockchain?** The blockchain lets anyone check a record existed in this form, without having to trust our server.
+
+**Demo Video:** [Watch the walkthrough on Loom](https://www.loom.com/share/d648f44dd7d54839bf47c41c335e079a)
+
 Records are fingerprinted client-side with salted SHA-256 hashing, chained inside an authenticated Merkle v2 proof structure, stored encrypted at rest in PostgreSQL using versioned AES-256-GCM AAD-bound envelopes, and optionally anchored to Solidity smart contracts on Ethereum Sepolia.
 
 > **Demo & Scope Notice:** Amaanat is a hackathon demonstration using fictional sample records and optional testnet smart contracts. It is **not** a legal, notarization, or production financial disbursement service.
@@ -132,7 +136,7 @@ GitHub Actions (`.github/workflows/pre-publish-check.yml`) runs these checks on 
 ```bash
 bun run lint                     # Strict TypeScript check (tsc --noEmit)
 bun run lint:code                # oxlint (--deny-warnings)
-bun run test:all                 # Full 26-suite / 82-test suite (requires PostgreSQL)
+bun run test:all                 # Full 26-suite / 87-test suite (requires PostgreSQL)
 bun run test:contracts           # Real EVM contract tests (@ethereumjs/vm)
 bun run test:security            # Encryption, WAF, RBAC & crypto verification tests
 bun run build                    # Vite production build
