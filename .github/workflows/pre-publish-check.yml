@@ -1,0 +1,90 @@
+
+
+name: Pre-Publish Verification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Typecheck, lint, tests, build, and dependency audit
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+          POSTGRES_DB: amaanat_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d amaanat_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres_ci_password@127.0.0.1:5432/amaanat_test
+      DATA_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure generated workspace files and source dumps are absent
+        run: |
+          test ! -d .aistudio
+          test ! -f .env
+          test ! -d public/assets/aistudio
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Apply Drizzle SQL migrations
+        run: |
+          for file in drizzle/*.sql; do
+            echo "Applying $file"
+            PGPASSWORD=postgres_ci_password psql -h 127.0.0.1 -U postgres -d amaanat_test -v ON_ERROR_STOP=1 -f "$file"
+          done
+
+      - name: TypeScript check
+        run: bun run lint
+
+      - name: Static code lint
+        run: bun run lint:code
+
+      - name: Full test suite
+        run: bun run test:all
+
+      - name: Production build
+        run: |
+          bun run build
+          test ! -e dist/assets/aistudio
+
+      - name: Dependency audit
+        run: bun audit --audit-level=high
+
+  contracts:
+    name: Foundry contract build and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Build contracts
+        run: forge build
+
+      - name: Run contract tests
+        run: forge test -vvv
+

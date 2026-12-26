@@ -1,0 +1,21 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Foundry build artifacts
+out/
+cache/
+broadcast/
+
+# Local AI Studio workspace artifacts
+.aistudio/
+
+# Local archives and downloaded service account keys
+*.zip
+*firebase-adminsdk*.json
+service-account*.json

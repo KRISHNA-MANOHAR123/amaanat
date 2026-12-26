@@ -1,0 +1,7 @@
+{
+  "name": "Amaanat",
+  "description": "Tamper-evident record commitment ledger with salted SHA-256 hashing, Merkle v2 proofs, server-managed AES-256-GCM storage, and optional Sepolia testnet contracts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

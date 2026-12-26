@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Brand palette: slate neutrals with a navy-blue accent */
+  --color-bg-0: #f8fafc;
+  --color-bg-1: #ffffff;
+  --color-bg-2: #f1f5f9;
+  --color-paper-text: #0f172a;
+  --color-muted-text: #334155;
+  --color-dim-text: #64748b;
+  --color-sage: #1d4ed8;
+  --color-teal: #1d4ed8;
+  --color-copper: #b45309;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button, a, input, textarea, select {
+    &:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Split masked heading word wrapper */
+.split-heading .split-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.split-heading .split-w > span {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Accessible hairline range slider */
+input[type="range"].oracle-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  border-radius: 9999px;
+  background: #cbd5e1;
+  cursor: pointer;
+}
+
+input[type="range"].oracle-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: #1d4ed8;
+  border: 2px solid #ffffff;
+  border-radius: 9999px;
+  transition: transform 160ms ease;
+}
+
+input[type="range"].oracle-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+input[type="range"].oracle-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: #1d4ed8;
+  border: 2px solid #ffffff;
+  border-radius: 9999px;
+  transition: transform 160ms ease;
+}
+
