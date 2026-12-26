@@ -8,6 +8,8 @@ Tamper-evident record commitment ledger built for disaster-resilient documentati
 
 **Live Sepolia Contracts:** [`AmaanatRegistry`](https://sepolia.etherscan.io/address/0x5c9E16561Cfcd384E63695984a21E2fE625A4bFA) · [`AmaanatReliefEscrow`](https://sepolia.etherscan.io/address/0x2adEBD94881c0Cb932742D409E3D2bBE45DCEa15)
 
+**Verified Sepolia Transaction:** [`0x42ce…a34d` on Sepolia Etherscan](https://sepolia.etherscan.io/tx/0x42cee47f322e7a8f378db725eaa2f36f7c52257d29578c2210dcb281e286a34d)
+
 Records are fingerprinted client-side with salted SHA-256 hashing, chained inside an authenticated Merkle v2 proof structure, stored encrypted at rest in PostgreSQL using versioned AES-256-GCM AAD-bound envelopes, and optionally anchored to Solidity smart contracts on Ethereum Sepolia.
 
 > **Demo & Scope Notice:** Amaanat is a hackathon demonstration using fictional sample records and optional testnet smart contracts. It is **not** a legal, notarization, or production financial disbursement service.
@@ -49,7 +51,7 @@ Smart Contracts (Solidity 0.8.24, EVM: paris, Foundry-tested)
 - **Seal Vault (`SealVault.tsx`)** — Create salted SHA-256 record commitments with server-enforced sequential hash chains, monotonic record codes, and mid-chain delete protection.
 - **Proof Verifier & Forge Demo (`ProofVerifier.tsx`, `ForgeDemoPanel.tsx`)** — Recompute commitments and verify Merkle v2 inclusion proofs live; toggle a simulated tamper to watch verification fail immediately.
 - **Zero-PII QR Proof Sharing (`QrProofModal.tsx`, `PublicVerifyPage.tsx`)** — Share verification links backed by SHA-256-hashed database tokens, honest anchor status, and non-leaking revoked/expired responses.
-- **Multi-Guardian Attestations & Recovery (`GuardianAttestations.tsx`, `GuardianRecovery.tsx`)** — Atomic invite-token acknowledgements blocking self-approval on non-simulated invites, plus a 2-of-3 timelocked recovery flow resistant to malicious guardian stalling.
+- **Multi-Guardian Attestations & Recovery (`GuardianAttestations.tsx`, `GuardianRecovery.tsx`)** — Atomic invite-token acknowledgements blocking self-approval on non-simulated invites. The `GuardianRecovery.tsx` screen is an interactive **UI simulation**; real 2-of-3 timelocked recovery with TTL expiry lives in `contracts/AmaanatRegistry.sol` (EVM-tested), and sealing records from the UI currently defaults to single-guardian demo mode (your own wallet).
 - **Trust Timeline (`TrustTimeline.tsx`)** — Chronological event trail distinguishing client-reported timestamps from server receipt times.
 - **Offline Proof Vault (`OfflineVaultPanel.tsx`)** — Queue records offline with conflict-safe sync reconciliation and past-timestamp support for offline-captured seals.
 - **Relief Escrow Transparency (`ReliefEscrow.tsx`, `DeployPanelModal.tsx`)** — Reconcile funded, reserved, claimed, and sweepable escrow balances with minimum trigger floors and post-deadline accounting.
@@ -110,6 +112,8 @@ Minimum variables for local development & tests:
 | `DATA_ENCRYPTION_KEY` | 64-hex-char AES-256 key (`openssl rand -hex 32`) — required in production |
 | `APP_URL` | Public HTTPS origin of the deployed app (required in production) |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` / `FIREBASE_PROJECT_ID` | Server-side Firebase token verification config outside GCP ADC |
+| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | Optional Firebase Web Client config (required for Google Sign-In; leave blank for Guest Demo Mode) |
+| `VITE_NETWORK_NAME`, `VITE_CHAIN_ID`, `VITE_RPC_URL`, `VITE_EXPLORER_URL`, `VITE_REGISTRY_ADDRESS`, `VITE_ESCROW_ADDRESS` | Public Sepolia testnet config (pre-filled in `.env.example` with the live deployed contracts) |
 | `ADMIN_EMAILS` | Comma-separated verified emails allowed to view `/api/admin/security-events` |
 | `RATE_LIMIT_STORE_URL` / `RATE_LIMIT_STORE_TOKEN` | Optional Upstash/Redis REST store for multi-instance rate limiting |
 

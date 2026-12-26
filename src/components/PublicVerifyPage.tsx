@@ -71,11 +71,24 @@ export function PublicVerifyPage({
       if (cfg.registryConfigured && data.commitmentHash) {
         try {
           const lookup = await verifyCommitmentOnChain(data.commitmentHash);
-          setOnChainChecked(
-            lookup.found
-              ? `Confirmed on ${cfg.networkName} (sealed ${new Date(lookup.sealedAt * 1000).toLocaleDateString()})`
-              : `Not yet anchored on ${cfg.networkName} contract`
-          );
+          const rootConfirmed = data.blockchainStatus === 'anchored';
+          if (rootConfirmed && lookup.found) {
+            setOnChainChecked(
+              `Merkle root and individual record both confirmed on ${cfg.networkName} (sealed ${new Date(lookup.sealedAt * 1000).toLocaleDateString()})`
+            );
+          } else if (rootConfirmed) {
+            setOnChainChecked(
+              `Merkle root confirmed on ${cfg.networkName} (covered by anchored checkpoint root; individual record not sealed separately)`
+            );
+          } else if (lookup.found) {
+            setOnChainChecked(
+              `Individual record confirmed on ${cfg.networkName} (sealed ${new Date(lookup.sealedAt * 1000).toLocaleDateString()}; Merkle root not yet anchored)`
+            );
+          } else {
+            setOnChainChecked(
+              `Neither Merkle root nor individual record is anchored on ${cfg.networkName} yet`
+            );
+          }
         } catch {
           setOnChainChecked('Read-only RPC check unavailable right now.');
         }
@@ -194,14 +207,21 @@ export function PublicVerifyPage({
 
   const status = result?.verificationStatus;
 
+  const isOffChainOnlyServerVerify =
+    status === 'VERIFIED' &&
+    result?.mode !== 'guest-local' &&
+    result?.blockchainStatus !== 'anchored';
+
   const plainVerdictSentence =
     status === 'VERIFIED' && result?.mode === 'guest-local'
       ? t.verifyGuestNotAnchored
-      : status === 'VERIFIED'
-      ? t.verifyVerifiedSentence
-      : status === 'NOT VERIFIED'
-        ? t.verifyNotVerifiedSentence
-        : t.verifyPendingSentence;
+      : isOffChainOnlyServerVerify
+        ? 'Merkle proof verified off-chain against the server registry (not yet anchored on-chain).'
+        : status === 'VERIFIED'
+          ? t.verifyVerifiedSentence
+          : status === 'NOT VERIFIED'
+            ? t.verifyNotVerifiedSentence
+            : t.verifyPendingSentence;
 
   return (
     <section
@@ -328,7 +348,13 @@ export function PublicVerifyPage({
                       {t.verifyResultLabel}
                     </p>
                     <p className="font-serif text-[clamp(2rem,8vw,3.5rem)] font-semibold leading-none tracking-[-0.02em] text-[#0f172a]">
-                      {status === 'VERIFIED' && result.mode === 'guest-local' ? 'SELF-CHECK ONLY' : status}
+                      {status === 'VERIFIED' && result.mode === 'guest-local'
+                        ? 'SELF-CHECK ONLY'
+                        : isOffChainOnlyServerVerify
+                          ? 'VERIFIED OFF-CHAIN'
+                          : status === 'VERIFIED'
+                            ? 'VERIFIED ON-CHAIN'
+                            : status}
                     </p>
                   </div>
                 </div>

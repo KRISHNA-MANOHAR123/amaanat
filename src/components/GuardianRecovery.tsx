@@ -95,6 +95,12 @@ export function GuardianRecovery() {
                   { text: 'Keep the truth.', italic: true, className: 'text-[#1d4ed8]' },
                 ]}
               />
+              <p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-[#475569]">
+                <strong className="font-medium text-[#0f172a]">UI simulation:</strong> This interactive
+                walkthrough demonstrates 2-of-3 guardian recovery visually. Real timelocked guardian recovery
+                lives in <code className="font-mono text-[12.5px]">AmaanatRegistry.sol</code> (tested on EVM),
+                while sealing records from the UI currently uses single-guardian demo mode (your own wallet).
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 lg:col-span-4 lg:justify-end">
