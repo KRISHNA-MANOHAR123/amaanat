@@ -96,10 +96,11 @@ export function GuardianRecovery() {
                 ]}
               />
               <p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-[#475569]">
-                <strong className="font-medium text-[#0f172a]">UI simulation:</strong> This interactive
-                walkthrough demonstrates 2-of-3 guardian recovery visually. Real timelocked guardian recovery
-                lives in <code className="font-mono text-[12.5px]">AmaanatRegistry.sol</code> (tested on EVM),
-                while sealing records from the UI currently uses single-guardian demo mode (your own wallet).
+                <strong className="font-medium text-[#0f172a]">UI walkthrough:</strong> This visual
+                triangle demonstrates 2-of-3 guardian recovery interactively. Real timelocked
+                guardian recovery lives in <code className="font-mono text-[12.5px]">AmaanatRegistry.sol</code>{' '}
+                (deployed on Sepolia) — open <strong>Overview &amp; Records → On-chain recovery guardians</strong>{' '}
+                to enter real guardian wallet addresses and quorum when sealing on-chain.
               </p>
             </div>
 

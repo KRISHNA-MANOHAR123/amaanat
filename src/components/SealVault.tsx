@@ -146,6 +146,8 @@ export function SealVault({
   const [chainError, setChainError] = useState<string | null>(null);
   const [recordTxMap, setRecordTxMap] = useState<Record<string, TxOutcome>>({});
   const [rootTx, setRootTx] = useState<TxOutcome | null>(null);
+  const [onChainGuardiansInput, setOnChainGuardiansInput] = useState('');
+  const [onChainThreshold, setOnChainThreshold] = useState<number>(2);
 
   // Search & filter
   const [searchQuery, setSearchQuery] = useState('');
@@ -231,10 +233,19 @@ export function SealVault({
     }
     setChainBusyId(record.id);
     try {
+      const parsedGuardians = onChainGuardiansInput
+        .split(/[\s,;]+/)
+        .map((a) => a.trim())
+        .filter(Boolean);
+      const effectiveThreshold =
+        parsedGuardians.length > 0
+          ? Math.min(Math.max(1, onChainThreshold), parsedGuardians.length)
+          : record.guardianThreshold;
       const tx = await sealRecordOnChain({
         commitmentHash: record.sealedCommitmentHash,
         category: record.category,
-        guardianThreshold: record.guardianThreshold,
+        guardianThreshold: effectiveThreshold,
+        guardians: parsedGuardians.length > 0 ? parsedGuardians : undefined,
       });
       setRecordTxMap((prev) => ({ ...prev, [record.id]: tx }));
       setChainNotice(
@@ -962,6 +973,68 @@ export function SealVault({
                 )}
               </div>
             </div>
+
+            {deployment.registryConfigured && (() => {
+              const parsedList = onChainGuardiansInput
+                .split(/[\s,;]+/)
+                .map((a) => a.trim())
+                .filter(Boolean);
+              const summaryLabel =
+                parsedList.length > 0
+                  ? `${Math.min(Math.max(1, onChainThreshold), parsedList.length)}-of-${parsedList.length} real guardians`
+                  : '1-of-1 demo fallback — click to add guardian wallets';
+              return (
+                <details className="mb-5 border border-[#475569]/20 bg-[#ffffff] px-4 py-3">
+                  <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#0f172a]">
+                    <span>On-chain recovery guardians</span>
+                    <span className={parsedList.length > 0 ? 'text-[#1d4ed8]' : 'text-[#64748b]'}>
+                      {summaryLabel}
+                    </span>
+                  </summary>
+                  <div className="mt-3 space-y-3 border-t border-[#475569]/12 pt-3">
+                    <div>
+                      <label
+                        htmlFor="onchain-guardians-input"
+                        className="block font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#64748b]"
+                      >
+                        Guardian wallet addresses (comma or newline separated)
+                      </label>
+                      <textarea
+                        id="onchain-guardians-input"
+                        rows={2}
+                        value={onChainGuardiansInput}
+                        onChange={(e) => setOnChainGuardiansInput(e.target.value)}
+                        placeholder="0x..., 0x..., 0x..."
+                        className="mt-1.5 w-full border border-[#475569]/25 bg-[#f8fafc] p-2.5 font-mono text-[12px] text-[#0f172a] placeholder:text-[#64748b] focus:border-[#1d4ed8] focus:outline-none"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <label
+                        htmlFor="onchain-guardian-threshold"
+                        className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#64748b]"
+                      >
+                        Recovery quorum
+                        <input
+                          id="onchain-guardian-threshold"
+                          type="number"
+                          min={1}
+                          max={Math.max(1, parsedList.length || 5)}
+                          value={onChainThreshold}
+                          onChange={(e) => {
+                            const next = Number.parseInt(e.target.value, 10);
+                            setOnChainThreshold(Number.isFinite(next) && next >= 1 ? next : 1);
+                          }}
+                          className="h-8 w-16 border border-[#475569]/25 bg-[#f8fafc] px-2 font-mono text-[12px] text-[#0f172a] focus:border-[#1d4ed8] focus:outline-none"
+                        />
+                      </label>
+                      <p className="text-[11.5px] text-[#64748b]">
+                        Passed directly to <code className="font-mono">AmaanatRegistry.sealRecord(...)</code> when you click <strong>Seal on-chain</strong>.
+                      </p>
+                    </div>
+                  </div>
+                </details>
+              );
+            })()}
 
             <div className="divide-y divide-[#475569]/14 border-b border-[#475569]/14">
               {filteredEntries.length === 0 ? (
