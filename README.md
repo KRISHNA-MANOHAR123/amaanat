@@ -6,6 +6,8 @@ Tamper-evident record commitment ledger built for disaster-resilient documentati
 
 **Demo Video:** [Watch the walkthrough on Loom](https://www.loom.com/share/d648f44dd7d54839bf47c41c335e079a)
 
+**Live Sepolia Contracts:** [`AmaanatRegistry`](https://sepolia.etherscan.io/address/0x5c9E16561Cfcd384E63695984a21E2fE625A4bFA) · [`AmaanatReliefEscrow`](https://sepolia.etherscan.io/address/0x2adEBD94881c0Cb932742D409E3D2bBE45DCEa15)
+
 Records are fingerprinted client-side with salted SHA-256 hashing, chained inside an authenticated Merkle v2 proof structure, stored encrypted at rest in PostgreSQL using versioned AES-256-GCM AAD-bound envelopes, and optionally anchored to Solidity smart contracts on Ethereum Sepolia.
 
 > **Demo & Scope Notice:** Amaanat is a hackathon demonstration using fictional sample records and optional testnet smart contracts. It is **not** a legal, notarization, or production financial disbursement service.
@@ -59,10 +61,10 @@ Smart Contracts (Solidity 0.8.24, EVM: paris, Foundry-tested)
 
 Compiled with **`solc 0.8.24`** (`evmVersion: paris`, optimizer enabled, `200` runs) and tested via both **Foundry** and real **@ethereumjs/vm** execution in Node:
 
-| Contract | Purpose | Security Properties |
-| --- | --- | --- |
-| `contracts/AmaanatRegistry.sol` | Merkle root registry & wallet recovery | Two-step admin transfer with `isRootPublisher` rotation, per-candidate guardian recovery voting (blocks griefing/stalling), recovery timelock & TTL expiry, atomic supersede, pause-safe recovery |
-| `contracts/AmaanatReliefEscrow.sol` | Parametric flood-relief escrow | Multi-oracle quorum allowing distinct signers on identical readings, dust-balance trigger floor (`allocation >= payoutPerFamily / 4`), reentrancy protection, O(1) allocation, pause-safe claims & refunds, post-deadline sweep |
+| Contract | Purpose | Sepolia Deployment | Security Properties |
+| --- | --- | --- | --- |
+| `contracts/AmaanatRegistry.sol` | Merkle root registry & wallet recovery | [`0x5c9E…4bFA`](https://sepolia.etherscan.io/address/0x5c9E16561Cfcd384E63695984a21E2fE625A4bFA) | Two-step admin transfer with `isRootPublisher` rotation, per-candidate guardian recovery voting (blocks griefing/stalling), recovery timelock & TTL expiry, atomic supersede, pause-safe recovery |
+| `contracts/AmaanatReliefEscrow.sol` | Parametric flood-relief escrow | [`0x2adE…Ea15`](https://sepolia.etherscan.io/address/0x2adEBD94881c0Cb932742D409E3D2bBE45DCEa15) | Multi-oracle quorum allowing distinct signers on identical readings, dust-balance trigger floor (`allocation >= payoutPerFamily / 4`), reentrancy protection, O(1) allocation, pause-safe claims & refunds, post-deadline sweep |
 
 Pre-compiled artifacts live in `src/lib/contract-artifacts.ts` and are checked byte-for-byte against fresh `solc 0.8.24` compilation in `tests/item11-13`.
 
